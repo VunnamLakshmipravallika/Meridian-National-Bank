@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue><fullName>New</fullName><default>true</default><label>New</label></standardValue>
+    <standardValue><fullName>Working</fullName><default>false</default><label>Working</label></standardValue>
+    <standardValue><fullName>Escalated</fullName><default>false</default><label>Escalated</label></standardValue>
+    <standardValue><fullName>Closed</fullName><default>false</default><closed>true</closed><label>Closed</label></standardValue>
+    <standardValue><fullName>Triaging</fullName><default>false</default><label>Triaging</label></standardValue>
+    <standardValue><fullName>Escalated - High Risk</fullName><default>false</default><label>Escalated - High Risk</label></standardValue>
+    <standardValue><fullName>Under Investigation</fullName><default>false</default><label>Under Investigation</label></standardValue>
+    <standardValue><fullName>Resolved - Confirmed Fraud</fullName><default>false</default><closed>true</closed><label>Resolved - Confirmed Fraud</label></standardValue>
+    <standardValue><fullName>Resolved - False Positive</fullName><default>false</default><closed>true</closed><label>Resolved - False Positive</label></standardValue>
+</StandardValueSet>

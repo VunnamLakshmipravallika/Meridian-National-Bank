@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Fraud_Intake_Details</fullName>
+    <active>true</active>
+    <errorConditionFormula>RecordType.DeveloperName = "Fraud_Investigation" &amp;&amp; (ISBLANK(TEXT(Fraud_Category__c)) || ISBLANK(Disputed_Amount__c) || Disputed_Amount__c &lt;= 0)</errorConditionFormula>
+    <errorDisplayField>Fraud_Category__c</errorDisplayField>
+    <errorMessage>Fraud cases require a category and a disputed amount greater than zero.</errorMessage>
+</ValidationRule>

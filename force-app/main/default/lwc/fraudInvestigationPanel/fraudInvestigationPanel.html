@@ -1,0 +1,70 @@
+<template>
+    <lightning-card title="Fraud Investigation" icon-name="standard:case">
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="Loading fraud investigation"></lightning-spinner>
+        </template>
+        <template lwc:if={loadError}>
+            <div class="slds-p-around_medium slds-text-color_error" role="alert">{loadError}</div>
+        </template>
+        <template lwc:if={details}>
+            <div class="slds-grid slds-wrap slds-gutters slds-p-horizontal_medium slds-p-top_small">
+                <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4">
+                    <p class="slds-text-title">Risk level</p>
+                    <span class={riskBadgeClass}>{details.riskLevel}</span>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4">
+                    <p class="slds-text-title">Risk score</p>
+                    <p class="metric">{details.riskScore}</p>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4">
+                    <p class="slds-text-title">Disputed amount</p>
+                    <lightning-formatted-number value={details.disputedAmount} format-style="currency"></lightning-formatted-number>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4">
+                    <p class="slds-text-title">Account status</p>
+                    <span class={frozenBadgeClass}>{frozenLabel}</span>
+                </div>
+            </div>
+        </template>
+
+        <div class="slds-p-around_medium">
+            <h2 class="slds-text-heading_small slds-m-bottom_small">Add evidence</h2>
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                    <lightning-combobox
+                        data-field="evidenceType"
+                        label="Evidence type"
+                        value={evidenceType}
+                        options={evidenceTypeOptions}
+                        required
+                        onchange={handleEvidenceTypeChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                    <lightning-input data-field="referenceId" label="Transaction reference ID" maxlength="50"></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                    <lightning-input data-field="amount" label="Transaction amount" type="number" step="0.01"></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1">
+                    <lightning-textarea data-field="details" label="Evidence details" maxlength="5000"></lightning-textarea>
+                </div>
+            </div>
+            <lightning-button class="slds-m-top_small" label="Add evidence" variant="brand"
+                onclick={handleAddEvidence} disabled={isSaving}></lightning-button>
+        </div>
+
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <h2 class="slds-text-heading_small slds-m-bottom_small">Attached evidence</h2>
+            <lightning-datatable
+                key-field="Id"
+                data={evidence}
+                columns={columns}
+                hide-checkbox-column>
+            </lightning-datatable>
+            <template lwc:if={hasNoEvidence}>
+                <p class="slds-text-color_weak slds-p-vertical_small">No evidence has been added to this case.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

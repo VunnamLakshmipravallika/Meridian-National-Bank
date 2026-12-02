@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Notes_Before_Case_Closure</fullName>
+    <active>true</active>
+    <errorConditionFormula>RecordType.DeveloperName = "Fraud_Investigation" &amp;&amp; IsClosed &amp;&amp; ISBLANK(Internal_Investigation_Notes__c)</errorConditionFormula>
+    <errorDisplayField>Internal_Investigation_Notes__c</errorDisplayField>
+    <errorMessage>Add internal investigation notes before closing a fraud case.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,14 @@
+.metric {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.risk-badge {
+    display: inline-block;
+    margin-top: 0.25rem;
+}
+
+.risk-high {
+    background-color: #fe9339;
+    color: #181818;
+}
