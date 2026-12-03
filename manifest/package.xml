@@ -9,6 +9,14 @@
         <name>Flow</name>
     </types>
     <types>
+        <members>MeridianFraudDashboards</members>
+        <name>DashboardFolder</name>
+    </types>
+    <types>
+        <members>MeridianFraudDashboards/MTAwKqSWipqFNqcWRGlEBkrRDuUIFH</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
         <members>Fraud_Investigation_Team</members>
         <name>Group</name>
     </types>
