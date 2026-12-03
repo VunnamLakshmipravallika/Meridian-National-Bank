@@ -41,9 +41,11 @@ The trigger performs its routing and task work in Apex trigger context. The Aura
 
 The `Fraud Cases by Risk Level` report is saved in the public unfiled folder. It is a Case summary report grouped by Risk Level with a horizontal bar chart counting cases. Its detail columns include Owner, Account, Subject, Created Date, Age, Open, and Closed, supporting triage review and risk distribution.
 
-The requested **Executive Dashboard** was not found in `MeridianOrg`; a direct retrieve for `unfiled$public/Executive_Dashboard` returned “cannot be found.” The org lists only two Enablement Program dashboards, and the authenticated user cannot retrieve Dashboard metadata. No Executive Dashboard metadata is included in this project yet.
+The **Meridian Fraud Operations Dashboard** exists in `MeridianOrg` (DeveloperName `MTAwKqSWipqFNqcWRGlEBkrRDuUIFH`) in the owner's **My Personal Dashboards** folder. Its single component is a donut chart titled **Fraud Cases by Risk Level**, based on the `Fraud Cases by Risk Level` report, grouped by `Case.Risk_Level__c`, and counting Cases (`RowCount`). It shows the total and is configured for up to six risk-level groups. At retrieval time the component reported `NO_DATA`.
 
-Recommended Executive Dashboard components are open Cases by Risk Level, Cases by Status and Owner, disputed amount by Fraud Category, frozen accounts requiring follow-up, and evidence volume by Evidence Type. Build it from saved Case and Fraud Evidence reports and share it with the Fraud Investigation Team.
+Salesforce Metadata API doesn't expose this private dashboard for source retrieval: `sf org list metadata --metadata-type Dashboard` lists no private components, and a direct retrieve reports that the Dashboard cannot be found. Its XML is therefore not included in this project. Move or copy it to a shared Dashboard folder and retrieve it from there to add it to source control.
+
+The `Fraud Cases by Risk Level` report is available as a dashboard source. Recommended Executive Dashboard components are open Cases by Risk Level, Cases by Status and Owner, disputed amount by Fraud Category, frozen accounts requiring follow-up, and evidence volume by Evidence Type. Share the dashboard with the Fraud Investigation Team after moving it to a shared folder.
 
 ## Project layout
 
