@@ -1,6 +1,6 @@
 public without sharing class FraudCaseTriggerHandler {
     private static final String FRAUD_RECORD_TYPE = 'Fraud_Investigation';
-    private static final String HIGH_RISK_QUEUE = 'High_Risk_Escalation_Queue';
+    private static final String FRAUD_INVESTIGATION_QUEUE = 'Fraud_Investigation_Queue';
     private static Boolean processingEscalations = false;
 
     public static void beforeSave(List<Case> casesToProcess) {
@@ -54,11 +54,11 @@ public without sharing class FraudCaseTriggerHandler {
         List<Group> queues = [
             SELECT Id
             FROM Group
-            WHERE Type = 'Queue' AND DeveloperName = :HIGH_RISK_QUEUE
+            WHERE Type = 'Queue' AND DeveloperName = :FRAUD_INVESTIGATION_QUEUE
             LIMIT 1
         ];
         if (queues.isEmpty()) {
-            throw new FraudCaseTriggerException('The High-Risk Escalation Queue is missing.');
+            throw new FraudCaseTriggerException('The Fraud Investigation Queue is missing.');
         }
 
         List<Case> updates = new List<Case>();

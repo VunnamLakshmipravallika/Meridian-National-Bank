@@ -28,7 +28,7 @@ private class FraudCaseTriggerTest {
             FROM Case WHERE Id = :fraudCase.Id
         ];
         Group escalationQueue = [
-            SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'High_Risk_Escalation_Queue'
+            SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'Fraud_Investigation_Queue'
             LIMIT 1
         ];
         System.assertEquals(90, savedCase.Risk_Score__c);

@@ -5,6 +5,14 @@
         <name>BusinessProcess</name>
     </types>
     <types>
+        <members>Fraud_Case_High_Risk_Escalation</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Fraud_Investigation_Team</members>
+        <name>Group</name>
+    </types>
+    <types>
         <members>FraudCaseController</members>
         <members>FraudCaseControllerTest</members>
         <members>FraudCaseRiskDetails</members>
@@ -51,8 +59,13 @@
         <name>RecordType</name>
     </types>
     <types>
+        <members>Fraud_Investigation_Queue</members>
         <members>High_Risk_Escalation_Queue</members>
         <name>Queue</name>
+    </types>
+    <types>
+        <members>Case</members>
+        <name>SharingRules</name>
     </types>
     <types>
         <members>Case.Require_Fraud_Intake_Details</members>

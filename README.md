@@ -8,10 +8,12 @@ Meridian National Bank needs a consistent way to collect fraud intake data, surf
 
 - **Case intake:** The `Fraud Investigation` record type uses its own Business Process and the `Fraud_Investigation` Case fields and validation rules.
 - **Risk scoring:** `FraudCaseTrigger` delegates to `FraudCaseTriggerHandler`. Before-save logic sets a 20/45/70/90 score and Low/Medium/High/Critical risk level. Critical-risk cases are marked frozen.
-- **Escalation:** New high- or critical-risk cases, and cases that are newly raised to those levels, move to the `High-Risk Escalation Queue`, receive the `Escalated - High Risk` status, and create a high-priority Task. The handler bulk-processes records and uses a static guard to avoid recursion.
+- **Flow automation:** The active before-save `Fraud_Case_High_Risk_Escalation` record-triggered Flow runs on Case create and update when `Risk_Level__c` is High. It sets Priority to High and Owner to the `Fraud Investigation Queue`.
+- **Apex escalation:** Newly high- or critical-risk cases are also escalated by Apex, which sets status to `Escalated - High Risk` and creates a high-priority Task. The handler bulk-processes records and uses a static guard to avoid recursion. Both the Flow and handler route to the same queue.
+- **Record sharing:** A criteria-based Case sharing rule grants Read/Write access to the Fraud Investigation Team public group for High-risk cases.
 - **Evidence:** `Fraud_Evidence__c` is a master-detail child of Case, with an auto-number name and a unique external transaction reference.
 - **User experience:** `fraudInvestigationPanel` displays risk and freeze status, accepts evidence, and refreshes the related evidence table after creation.
-- **Security:** `FraudCaseController` uses sharing enforcement and user-mode SOQL/DML. Permission sets provide investigator and intake access. Internal investigation notes are granted only to the investigator permission set.
+- **Security:** `FraudCaseController` uses sharing enforcement and user-mode SOQL/DML. Permission sets provide investigator and intake access, while the Case sharing rule extends record access to the investigation team. Internal investigation notes are granted only to the investigator permission set.
 
 ## Data model
 
@@ -27,22 +29,33 @@ Field history is enabled for Case and configured for Status, Owner, Disputed Amo
 
 ## Security model
 
-- **Fraud Desk Investigator:** Read/Create/Edit on Case, including risk score and internal notes; full CRUD on Fraud Evidence.
-- **Branch Intake Agent:** Read/Create on Case and Fraud Evidence; no field permission is granted for Internal Investigation Notes.
+- **Branch Intake Agent (intake tier):** Read/Create on Case and Fraud Evidence. This permission set grants no access to Internal Investigation Notes; the assigned profile and other permission sets must also avoid granting that field.
+- **Fraud Desk Investigator (investigation tier):** Read/Create/Edit on Case, including risk score and internal notes; full CRUD on Fraud Evidence.
+- **Fraud Investigation Team (record-sharing tier):** Criteria-based Read/Write Case access for High-risk records, independent of the object/field permissions supplied by a user's profile and permission sets.
 
 Salesforce permission sets only grant access; they cannot revoke access granted by a user's profile or another permission set. To ensure branch users cannot read or edit internal notes, assign them a profile with no access to that field and do not assign them the investigator permission set.
 
-The trigger performs its routing and task work in Apex trigger context. The Aura-enabled controller is `with sharing` and uses `WITH USER_MODE` queries and user-mode insert so component reads and writes honor the running user's record, object, and field permissions.
+The trigger performs its routing and task work in Apex trigger context. The Aura-enabled controller is `with sharing` and uses `WITH USER_MODE` queries and user-mode insert so component reads and writes honor the running user's record, object, and field permissions. Queue and public-group membership must be maintained in Setup.
+
+## Reports and dashboard
+
+The org retrieve returned six built-in Flow and Flow Orchestration reports in the public unfiled folder. It did not return any fraud-specific report or dashboard. Salesforce lists two Enablement Program dashboards, but the authenticated user lacks permission to retrieve Dashboard metadata, so those components could not be pulled into source.
+
+A fraud-focused **Fraud Escalation Overview** dashboard remains to be created in Salesforce. Recommended components are open Cases by Risk Level, Cases by Status and Owner, disputed amount by Fraud Category, frozen accounts requiring follow-up, and evidence volume by Evidence Type. Build the dashboard from saved Case and Fraud Evidence reports and share it with the Fraud Investigation Team. Do not treat the retrieved built-in Flow reports or Enablement dashboards as bank fraud reporting.
 
 ## Project layout
 
 ```text
 force-app/main/default/
   classes/                 Apex controller, handler, and tests
+  flows/                   High-risk record-triggered flow
+  groups/                  Fraud investigation team
   lwc/fraudInvestigationPanel/
   objects/                 Case and Fraud_Evidence__c metadata
   permissionsets/
   queues/
+  reports/                 Retrieved Flow platform reports
+  sharingRules/            Case high-risk team access rule
   standardValueSets/
   triggers/
 manifest/package.xml
@@ -65,11 +78,11 @@ Requirements: Salesforce CLI (`sf`) and an authenticated Developer Edition org.
    sf project deploy start --manifest manifest/package.xml --target-org meridian-dev --test-level RunLocalTests
    ```
 
-3. Assign `Fraud_Desk_Investigator` or `Branch_Intake_Agent` to users from Setup, and add the `fraudInvestigationPanel` component to a Case Lightning Record Page.
+3. Assign `Fraud_Desk_Investigator` or `Branch_Intake_Agent` to users from Setup; add investigators to the Fraud Investigation Team group; and add the `fraudInvestigationPanel` component to a Case Lightning Record Page.
 
 4. Confirm the Case status values, record type, queue membership, permission assignments, and Lightning page activation in the target org.
 
-The queue is created without static members so the bank can select its appropriate investigator group after deployment. Add users or public groups to the queue in Setup before routing cases in production.
+Both queues are created without static members so the bank can select its appropriate investigator group after deployment. Add investigators to the Fraud Investigation Queue and the Fraud Investigation Team public group in Setup before routing or sharing cases in production.
 
 ## Demo walkthrough
 
@@ -81,7 +94,7 @@ The queue is created without static members so the bank can select its appropria
 
 ## Validation and org access notes
 
-The source targets API 61.0 and was deployed to the authenticated `MeridianFraudOrg` Developer Edition org. The metadata deployment and Apex deployment both succeeded. All 8 Apex tests passed; the reported org-wide coverage was 99%, with 100% coverage for `FraudCaseController`, `FraudCaseRiskDetails`, and `FraudCaseTrigger`, and 98% for `FraudCaseTriggerHandler`.
+The source targets API 61.0 and was deployed to the authenticated `MeridianOrg` Developer Edition org. All 8 Apex tests passed in the full test run, reporting 99% org-wide coverage. After the Flow and queue alignment, all 6 fraud-specific tests passed; `FraudCaseController`, `FraudCaseRiskDetails`, and `FraudCaseTrigger` were at 100%, and `FraudCaseTriggerHandler` was at 98%.
 
 The permission sets grant access to `FraudCaseController`. Because the controller class is introduced in the second deployment phase, deploy the permission sets initially without their `<classAccesses>` entries; include the entries in the second phase with the Apex classes, as done for this deployment.
 
