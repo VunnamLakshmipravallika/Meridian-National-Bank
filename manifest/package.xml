@@ -68,6 +68,10 @@
         <name>SharingRules</name>
     </types>
     <types>
+        <members>unfiled$public/Fraud_Cases_by_Risk_Level</members>
+        <name>Report</name>
+    </types>
+    <types>
         <members>Case.Require_Fraud_Intake_Details</members>
         <members>Case.Require_Notes_Before_Case_Closure</members>
         <name>ValidationRule</name>

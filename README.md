@@ -37,11 +37,13 @@ Salesforce permission sets only grant access; they cannot revoke access granted 
 
 The trigger performs its routing and task work in Apex trigger context. The Aura-enabled controller is `with sharing` and uses `WITH USER_MODE` queries and user-mode insert so component reads and writes honor the running user's record, object, and field permissions. Queue and public-group membership must be maintained in Setup.
 
-## Reports and dashboard
+## Reporting & Analytics
 
-The org retrieve returned six built-in Flow and Flow Orchestration reports in the public unfiled folder. It did not return any fraud-specific report or dashboard. Salesforce lists two Enablement Program dashboards, but the authenticated user lacks permission to retrieve Dashboard metadata, so those components could not be pulled into source.
+The `Fraud Cases by Risk Level` report is saved in the public unfiled folder. It is a Case summary report grouped by Risk Level with a horizontal bar chart counting cases. Its detail columns include Owner, Account, Subject, Created Date, Age, Open, and Closed, supporting triage review and risk distribution.
 
-A fraud-focused **Fraud Escalation Overview** dashboard remains to be created in Salesforce. Recommended components are open Cases by Risk Level, Cases by Status and Owner, disputed amount by Fraud Category, frozen accounts requiring follow-up, and evidence volume by Evidence Type. Build the dashboard from saved Case and Fraud Evidence reports and share it with the Fraud Investigation Team. Do not treat the retrieved built-in Flow reports or Enablement dashboards as bank fraud reporting.
+The requested **Executive Dashboard** was not found in `MeridianOrg`; a direct retrieve for `unfiled$public/Executive_Dashboard` returned “cannot be found.” The org lists only two Enablement Program dashboards, and the authenticated user cannot retrieve Dashboard metadata. No Executive Dashboard metadata is included in this project yet.
+
+Recommended Executive Dashboard components are open Cases by Risk Level, Cases by Status and Owner, disputed amount by Fraud Category, frozen accounts requiring follow-up, and evidence volume by Evidence Type. Build it from saved Case and Fraud Evidence reports and share it with the Fraud Investigation Team.
 
 ## Project layout
 
@@ -54,7 +56,7 @@ force-app/main/default/
   objects/                 Case and Fraud_Evidence__c metadata
   permissionsets/
   queues/
-  reports/                 Retrieved Flow platform reports
+  reports/                 Fraud risk report and retrieved Flow reports
   sharingRules/            Case high-risk team access rule
   standardValueSets/
   triggers/
